@@ -1,0 +1,4 @@
+# Each app is reviewed by its maintainer; everything else by the repository maintainer.
+# The last matching pattern wins. Add a line here when an app is added under apps/.
+*               @Jasdfgh
+/apps/doodle/   @chejh-amd

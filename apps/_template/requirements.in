@@ -1,0 +1,4 @@
+# Direct dependencies. requirements.lock is generated from this file with hashes; see README.md.
+fastapi
+uvicorn
+huggingface_hub
