@@ -1,0 +1,40 @@
+# Model weights, caches and environments stay on the machine that runs the app.
+models/
+cache/
+.cache/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.safetensors
+*.ckpt
+*.gguf
+*.log
+
+# Secrets. Commit only a .env.example template.
+.env
+.env.*
+!.env.example
+
+# AI tools and editors: their configuration never enters this repository (tools/ci_verify.py also checks).
+.cursor/
+.cursorrules
+.agents/
+.agent/
+.claude/
+.codex/
+.windsurf/
+.windsurfrules
+.continue/
+.aider*
+.specstory/
+.playwright-mcp/
+.vscode/
+.idea/
+AGENTS.md
+AGENTS.override.md
+CLAUDE.md
+GEMINI.md
+
+.DS_Store
+Thumbs.db
