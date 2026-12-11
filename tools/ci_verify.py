@@ -7,12 +7,13 @@ Checks every file that is tracked or would be committed (git ls-files, honoring 
 
 1. No AI-tool or editor configuration (.cursor/, .claude/, AGENTS.md, ...) and no .env files.
 2. No private-network addresses, developer home paths or common secret formats in text files.
-3. Pages under apps/*/static/ load nothing from external URLs and do not use what the
-   Creative Factory sandbox blocks: localStorage, sessionStorage, IndexedDB, cookies,
-   window.open and iframes. See docs/runtime-contract.md.
-4. Every requirement in an app's requirements.lock is pinned and carries --hash=sha256:.
-   An app without requirements.lock gets a warning, not a failure.
-5. Every Python file under apps/ compiles.
+3. Web files (.html, .css, .js, .mjs, .svg) anywhere under apps/<app>/ load nothing from external
+   URLs and do not use what the Creative Factory sandbox blocks: localStorage, sessionStorage,
+   IndexedDB, cookies, window.open and iframes. See docs/runtime-contract.md. A line that never
+   reaches the browser (a build script, a test) can opt out with the comment "ci-verify: allow".
+4. If an app ships a requirements.lock, every requirement in it is pinned and carries
+   --hash=sha256:. A lock file is optional.
+5. Every Python file in the repository compiles.
 
 Prints one line per finding and a summary line; exits 1 when there is any issue.
 """
@@ -63,6 +64,8 @@ EXTERNAL_RESOURCE = re.compile(
     re.I,
 )
 ALLOWED_URL = re.compile(r"^(?:https?:)?//www\.w3\.org/", re.I)
+# Opt-out for the web-file checks only. Leak and secret checks cannot be switched off.
+ALLOW_MARKER = "ci-verify: allow"
 
 LOCK_HASH = "--hash=sha256:"
 
@@ -70,7 +73,6 @@ LOCK_HASH = "--hash=sha256:"
 class Report:
     def __init__(self):
         self.issues = []
-        self.warnings = []
         self.annotate = os.environ.get("GITHUB_ACTIONS") == "true"
 
     def issue(self, rel, message, line=None):
@@ -78,11 +80,6 @@ class Report:
         self.issues.append(f"{where}: {message}")
         if self.annotate:
             print(f"::error file={rel}{f',line={line}' if line else ''}::{message}")
-
-    def warn(self, rel, message):
-        self.warnings.append(f"warning: {rel}: {message}")
-        if self.annotate:
-            print(f"::warning file={rel}::{message}")
 
 
 def repo_files():
@@ -129,6 +126,8 @@ def check_leaks(rel, lines, report):
 
 def check_page(rel, lines, report):
     for lineno, line in enumerate(lines, 1):
+        if ALLOW_MARKER in line:
+            continue
         if SANDBOX_BLOCKED.search(line):
             report.issue(rel, "uses an API or element the Creative Factory sandbox blocks", lineno)
         for url in EXTERNAL_RESOURCE.findall(line):
@@ -171,7 +170,6 @@ def main():
     report = Report()
     files = repo_files()
     flagged_dirs = set()
-    app_dirs = set()
 
     for rel in files:
         parts = rel.split("/")
@@ -184,30 +182,23 @@ def main():
                 report.issue(bad, "AI-tool, editor or .env file must not be committed")
             continue
 
-        if len(parts) >= 3 and parts[0] == "apps" and not parts[1].startswith((".", "_")):
-            app_dirs.add(parts[1])
-
         text = read_text(path)
         if text is None:
             continue
         lines = text.splitlines()
         check_leaks(rel, lines, report)
 
-        if parts[0] == "apps" and "static" in parts[2:-1] and path.suffix.lower() in PAGE_SUFFIXES:
+        # Web files anywhere inside an app directory, whatever the app calls its folders.
+        if len(parts) >= 3 and parts[0] == "apps" and path.suffix.lower() in PAGE_SUFFIXES:
             check_page(rel, lines, report)
-        if parts[0] == "apps" and parts[-1] == "requirements.lock":
+        if parts[-1] == "requirements.lock":
             check_lock(rel, text, report)
-        if parts[0] == "apps" and path.suffix == ".py":
+        if path.suffix == ".py":
             check_python(rel, path, report)
 
-    file_set = set(files)
-    for app in sorted(app_dirs):
-        if f"apps/{app}/requirements.lock" not in file_set:
-            report.warn(f"apps/{app}", "no requirements.lock, so dependencies are not pinned by hash")
-
-    for line in report.issues + report.warnings:
+    for line in report.issues:
         print(line)
-    print(f"ci_verify: {len(report.issues)} issue(s), {len(report.warnings)} warning(s) in {len(files)} files")
+    print(f"ci_verify: {len(report.issues)} issue(s) in {len(files)} files")
     return 1 if report.issues else 0
 
 
