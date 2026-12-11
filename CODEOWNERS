@@ -1,4 +1,6 @@
-# Each app is reviewed by its maintainer; everything else by the repository maintainer.
-# The last matching pattern wins. Add a line here when an app is added under apps/.
-*               @Jasdfgh
+# Each app under apps/ is owned by the people who built it. Anyone with write access may add an app;
+# when you do, add a line for it here in the same pull request and name yourself.
+# Everything else (root files, docs/, tools/, .github/, apps/_template/) is shared and is reviewed by
+# the repository maintainers. The last matching pattern wins.
+*               @Jasdfgh @chejh-amd
 /apps/doodle/   @chejh-amd

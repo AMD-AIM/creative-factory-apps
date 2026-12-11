@@ -10,6 +10,12 @@
 |---|---|---|---|
 | [doodle](apps/doodle/) | 涂鸦变成图。访客画几笔、选一个风格，显卡把涂鸦画成画。 | [@chejh-amd](https://github.com/chejh-amd) | 线上版，原样迁自 [chejh-amd/demos@4c75ec4](https://github.com/chejh-amd/demos/tree/4c75ec4ba578ab2d5eb9389584134521243d90e9/doodle) |
 
+## 谁可以加应用
+
+有写权限的人都可以加新应用，数量不限；我们更看重质量，宁可少而好。每个应用由做它的人维护：在加应用的那个 PR 里，往上面的表格和 [`CODEOWNERS`](CODEOWNERS) 各加一行，写上自己。
+
+根目录的文件、`docs/`、`tools/`、`.github/` 和模板 `apps/_template/` 是公用的，由仓库的维护者 [@Jasdfgh](https://github.com/Jasdfgh) 和 [@chejh-amd](https://github.com/chejh-amd) 共同评审。
+
 ## 目录结构
 
 ```text
@@ -17,7 +23,7 @@ creative-factory-apps/
 ├── README.md                 # 本文件
 ├── CONTRIBUTING.md           # 怎么提交：分支、提交说明、PR、检查、合并、上线
 ├── SECURITY.md               # 怎么报告安全问题，以及本仓库的安全底线
-├── CODEOWNERS                # 每个应用目录由谁评审
+├── CODEOWNERS                # 每个应用由谁维护，公用文件由谁评审
 ├── LICENSE                   # MIT
 ├── docs/
 │   └── runtime-contract.md   # Creative Factory 应用的运行约定

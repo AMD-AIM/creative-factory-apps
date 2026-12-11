@@ -5,12 +5,12 @@
 ## 先知道三件事
 
 1. **`main` 上的 commit 会被上游镜像钉住。** 所以 `main` 只能通过 PR 合入，不强推，不改写历史，原因见下面「为什么 `main` 不能强推」。
-2. **每个应用一个目录 `apps/<应用名>/`**，由 [`CODEOWNERS`](CODEOWNERS) 里写的维护者评审。一个 PR 只改一个应用；公用文件（根目录的文件、`docs/`、`tools/`、`.github/`）的改动单独开 PR。
+2. **每个应用一个目录 `apps/<应用名>/`，谁做的谁维护。** 应用不限数量，有写权限的人都可以加。每个应用的维护者写在 [`CODEOWNERS`](CODEOWNERS) 里，改这个应用的 PR 由他们评审。一个 PR 只改一个应用；公用文件（根目录的文件、`docs/`、`tools/`、`.github/`）的改动单独开 PR。只有一个例外：加新应用的 PR 可以同时改根目录 `README.md` 的应用表和 `CODEOWNERS`。
 3. **本仓库是公开的。** 不提交密钥、内部信息和 AI 工具的配置，详见 [`SECURITY.md`](SECURITY.md)。
 
 ## 准备
 
-- 你的 GitHub 账号要有本仓库的写权限。没有的话，请维护者把你加为协作者。
+- 你的 GitHub 账号要有本仓库的写权限。没有的话，请维护者把你加为协作者；也可以先 fork 本仓库，在自己的 fork 里建分支，再向本仓库提 PR，后面的步骤相同。
 - 本机要有 git 和 Python 3.10 或更高版本。开 PR 可以用 GitHub 网页，也可以用 GitHub CLI（`gh`）。下面的命令用的是 `gh`。
 
 ## 第一步：拿到最新的 `main`
@@ -114,7 +114,7 @@ gh pr create --base main \
 
 1. **自动检查 `ci-verify` 变绿。** 它由 [`.github/workflows/ci-verify.yml`](.github/workflows/ci-verify.yml) 在每个 PR 上运行，内容就是 `python3 tools/ci_verify.py`。用 `gh pr checks` 查看结果；失败时打开详情，问题会标在对应的文件和行上。
 2. **PR 模板里「自查」的每一项都勾上**，涉及后端的填好「实测」表。
-3. **对应目录的维护者批准。** GitHub 会按 [`CODEOWNERS`](CODEOWNERS) 自动请他评审。
+3. **对应目录的维护者批准。** GitHub 会按 [`CODEOWNERS`](CODEOWNERS) 自动向维护者发出评审请求。
 
 要修改时，在同一个分支上继续提交、推送，PR 会自动更新：
 
@@ -215,7 +215,7 @@ gh pr create -R AMD-RC-TEAM/radeon-cloud-images --base main
 ## 新应用要多做的事
 
 - 在根目录 [`README.md`](README.md) 的应用表里加一行。
-- 在 [`CODEOWNERS`](CODEOWNERS) 里加一行 `/apps/<应用名>/ @<维护者>`。
+- 在 [`CODEOWNERS`](CODEOWNERS) 里加一行 `/apps/<应用名>/ @<你的账号>`。这个应用以后由你维护。
 - 第一次上线时，要在 radeon-cloud-images 新建 `images/<应用名>/`：从它的 `docs/image-template/` 开始，可以对照现有的 `images/doodle/` 写。约定见 [`docs/runtime-contract.md`](docs/runtime-contract.md)。
 
 ## 不要提交的东西
