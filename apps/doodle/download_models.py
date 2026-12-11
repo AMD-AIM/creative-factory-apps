@@ -40,6 +40,14 @@ DOWNLOADS = [
     ("stabilityai/stable-diffusion-xl-base-1.0", "462165984030d82259a11f4367a4eed129e94a7b",
      dict(local_dir=MODELS / "sdxl-base", allow_patterns=SDXL_BASE_FILES)),
 ]
+# FLUX.2 [klein] 4B (DOODLE_KLEIN=1, the default): about 16 GB more.
+if os.environ.get("DOODLE_KLEIN", "1") == "1":
+    DOWNLOADS += [
+        ("black-forest-labs/FLUX.2-klein-4B", "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+         dict(local_dir=MODELS / "flux2-klein-4b",
+              allow_patterns=["model_index.json", "scheduler/*", "text_encoder/*", "tokenizer/*", "transformer/*",
+                              "vae/*"])),
+    ]
 # What .complete records: a changed commit or file list downloads again.
 PINS = {repo: [revision, kw.get("allow_patterns") or kw.get("filename")] for repo, revision, kw in DOWNLOADS}
 

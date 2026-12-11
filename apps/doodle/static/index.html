@@ -74,7 +74,7 @@
   .placeholder svg { width: 72px; height: 72px; opacity: .85; }
   .timer { position: absolute; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 8px;
     padding: 8px 14px; border-radius: 999px; background: rgba(10, 10, 16, .72); backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, .12); font-size: 18px; font-variant-numeric: tabular-nums; }
+    border: 1px solid rgba(255, 255, 255, .12); font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .timer svg { width: 18px; height: 18px; }
   .timer b { color: #ffb07a; }
   .toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 3; white-space: nowrap;
@@ -97,15 +97,35 @@
   .group svg { width: 20px; height: 20px; }
   .size { border-radius: 50%; background: currentColor; display: inline-block; }
 
-  .styles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: none; }
-  .styles button { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 16px; font-size: 18px;
-    background: rgba(255, 255, 255, .04); border: 1px solid var(--edge); }
+  .styles { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 10px; flex: none; }
+  .styles button { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 16px;
+    font-size: 18px; background: rgba(255, 255, 255, .04); border: 1px solid var(--edge); }
   .styles button .sw { height: 34px; border-radius: 10px; }
+  .styles button .tag { position: absolute; top: 3px; right: 3px; padding: 1px 7px; border-radius: 999px; font-size: 12px;
+    background: #c8102e; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
   .styles button.on { background: rgba(237, 28, 36, .12); border-color: transparent;
     box-shadow: 0 0 0 2px var(--red), 0 6px 22px rgba(237, 28, 36, .35); }
-  .reseed { display: flex; align-items: center; justify-content: center; gap: 10px; flex: none;
+  .actions { display: flex; gap: 10px; flex: none; }
+  .picker { position: relative; display: flex; }
+  .pick { display: flex; align-items: center; gap: 10px; padding: 0 18px; border-radius: 16px; font-size: 18px;
+    white-space: nowrap; background: rgba(255, 255, 255, .05); border: 1px solid var(--edge); }
+  .pick:hover { background: rgba(255, 255, 255, .08); }
+  .pick[aria-expanded="true"] { border-color: var(--red); }
+  .pick svg { width: 12px; height: 12px; color: var(--muted); transition: transform .15s; }
+  .pick[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .menu { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 4; width: max-content; min-width: 100%;
+    max-width: min(420px, 86vw); padding: 6px; border-radius: 16px; background: #181822;
+    border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 18px 50px rgba(0, 0, 0, .6); }
+  .menu button { display: block; width: 100%; padding: 10px 14px; border-radius: 12px; text-align: left; }
+  .menu button:hover { background: rgba(255, 255, 255, .06); }
+  .menu button.on { background: rgba(255, 255, 255, .09); }
+  .menu b { display: block; font-size: 18px; }
+  .menu button.on b { color: #ff4d55; }
+  .menu span { display: block; margin-top: 3px; font-size: 14px; color: var(--muted); }
+  .reseed { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px;
     padding: 12px; border-radius: 16px; font-size: 20px; font-weight: bold; background: var(--grad);
     box-shadow: 0 8px 26px rgba(237, 28, 36, .35); }
+  .reseed:disabled { opacity: .55; cursor: wait; }
   .reseed svg { width: 22px; height: 22px; }
 
   @media (max-width: 720px) {
@@ -124,10 +144,16 @@
     .head h2 { font-size: 20px; }
     .head .meta { font-size: 15px; }
     .group button { padding: 8px 10px; font-size: 15px; }
-    .styles { grid-template-columns: repeat(2, 1fr); }
+    .styles { grid-template-columns: repeat(3, 1fr); }
+    .actions { flex-direction: column; }
+    .pick { flex: 1; justify-content: center; padding: 11px; font-size: 15px; }
+    .menu { right: 0; max-width: none; }
+    .menu b { font-size: 16px; }
+    .menu span { font-size: 13px; }
     .styles button { font-size: 15px; }
     .reseed { font-size: 17px; }
     .placeholder { font-size: 20px; }
+    .timer { right: 10px; bottom: 10px; padding: 6px 11px; font-size: 14px; }
     .toast { font-size: 15px; }
   }
 </style>
@@ -185,18 +211,26 @@
           <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ed1c24"/><stop offset="1" stop-color="#ff7a18"/></linearGradient></defs>
           <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/><path d="M5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/>
         </svg>
-        <div>画完一笔<br>这里就出画</div>
+        <div id="hintText">画完一笔<br>这里就出画</div>
       </div>
-      <div class="toast" id="toast" hidden>人有点多，稍后再试</div>
+      <div class="toast" id="toast" hidden></div>
       <div class="timer" id="timer" hidden>
         <svg viewBox="0 0 24 24" fill="#ff9a4a"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
-        显卡用时 <b id="timerText"></b>
+        <span id="timerLabel">显卡用时</span> <b id="timerText"></b>
       </div>
     </div>
     <div class="styles" id="styles"></div>
-    <button class="reseed" id="reseed">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>换一种画法
-    </button>
+    <div class="actions">
+      <div class="picker" id="picker" hidden>
+        <div class="menu" id="modelMenu" role="listbox" hidden></div>
+        <button class="pick" id="modelBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span id="modelName"></span><svg viewBox="0 0 24 24"><path d="M12 18L4 6h16z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <button class="reseed" id="reseed">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>换一种画法</span>
+      </button>
+    </div>
   </section>
 </main>
 <script>
@@ -207,13 +241,62 @@ const SWATCH = {
   cyberpunk: "linear-gradient(135deg, #ff2bd6, #4b1dff 55%, #00e5ff)",
   ink: "linear-gradient(135deg, #f3efe6, #9b968c 55%, #1b1b1b)",
   ghibli: "linear-gradient(135deg, #8fd3ff, #98e07a 55%, #ffe7a3)",
+  christmas: "linear-gradient(135deg, #c8102e, #f4f1ea 50%, #1b7f3b)",
 };
+// Filled from api/options: key -> { vendor, label, desc, pause_ms }.
+const models = {};
+const pause = () => models[model]?.pause_ms || 0;
 
-let style = "watercolor";
+let style = "watercolor", model = "sdxl-lightning";
 let seed = randSeed(), strokes = [], current = null, brush = 12, erasing = false;
-let inflight = false, pending = false, dirty = false, epoch = 0, toastTimer = 0;
+let inflight = false, pending = false, dirty = false, epoch = 0, toastTimer = 0, shownTimer = null, pauseTimer = 0;
 
 function randSeed() { return Math.floor(Math.random() * 2 ** 31); }
+
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").hidden = true; }, 3000);
+}
+
+function setTimer(label, text) {
+  $("timerLabel").textContent = label;
+  $("timerText").textContent = text;
+  $("timer").hidden = false;
+}
+
+function updateButton() {
+  $("reseed").disabled = pause() > 0 && inflight;
+  $("hintText").innerHTML = pause() ? "画完停一下<br>这里就出画" : "画完一笔<br>这里就出画";
+}
+
+// Strokes and undo paint once the visitor pauses; clicks on a style or model paint at once.
+function changed(now = false) {
+  clearTimeout(pauseTimer);
+  if (now || !pause()) request();
+  else pauseTimer = setTimeout(request, pause());
+}
+
+// Slow models can keep visitors in line; show the place in line, then the seconds so far.
+function watchLine(mode, ticket) {
+  const started = performance.now();
+  let ahead = 0, tick = 0;
+  const show = () => {
+    if (ahead > 0) setTimer("排队中 · 前面", `${ahead} 人`);
+    else setTimer("出图中", `${((performance.now() - started) / 1000).toFixed(1)} 秒`);
+  };
+  show();
+  const id = setInterval(async () => {
+    if (tick++ % 4 === 0) {
+      try {
+        ahead = (await (await fetch(`api/queue?model=${mode}&ticket=${ticket}`)).json()).ahead || 0;
+      } catch { ahead = 0; }
+    }
+    show();
+  }, 250);
+  return () => clearInterval(id);
+}
 
 function redraw() {
   ctx.fillStyle = "#fff";
@@ -237,6 +320,7 @@ function point(e) {
 }
 
 pad.addEventListener("pointerdown", (e) => {
+  clearTimeout(pauseTimer);
   pad.setPointerCapture(e.pointerId);
   current = { pts: [point(e)], size: erasing ? brush * 3 : brush, erase: erasing };
   strokes.push(current);
@@ -247,7 +331,7 @@ pad.addEventListener("pointermove", (e) => {
   current.pts.push(point(e));
   redraw();
 });
-const endStroke = () => { if (current) { current = null; dirty = true; request(); } };
+const endStroke = () => { if (current) { current = null; dirty = true; changed(); } };
 pad.addEventListener("pointerup", endStroke);
 pad.addEventListener("pointercancel", endStroke);
 
@@ -257,41 +341,51 @@ async function request() {
   if (isBlank()) return;
   if (inflight) { pending = true; return; }
   inflight = true; pending = false; dirty = false;
-  const sent = epoch;
+  const sent = epoch, mode = model, slow = pause() > 0, label = models[mode]?.label || "";
+  const ticket = slow ? Math.random().toString(36).slice(2, 14).padEnd(6, "0") : undefined;
+  const unwatch = slow ? watchLine(mode, ticket) : () => {};
   $("busy").classList.add("on");
+  updateButton();
   try {
     const res = await fetch("api/generate", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sketch: pad.toDataURL("image/png"), style, seed }),
+      body: JSON.stringify({ sketch: pad.toDataURL("image/png"), style, seed, model: mode, ticket }),
     });
+    unwatch();
     if (res.status === 429 || res.status === 503) {
       pending = dirty = false;
-      $("toast").hidden = false;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { $("toast").hidden = true; }, 3000);
+      toast(Object.keys(models).length > 1 ? `${label} 人有点多，稍后再试或换个模型` : "人有点多，稍后再试");
     }
     if (res.ok && sent === epoch) {
       const data = await res.json();
       $("subjectName").textContent = ` · ${data.subject_label}`;
       $("art").src = data.image;
       $("hint").hidden = true;
-      $("timer").hidden = false;
-      $("timerText").textContent = `${data.seconds.toFixed(2)} 秒`;
+      shownTimer = [label ? `${label} · 显卡用时` : "显卡用时", `${data.seconds.toFixed(2)} 秒`];
     }
+  } catch {
+    unwatch();
+    toast("网络断了一下，再试一次");
   } finally {
+    if (shownTimer) setTimer(...shownTimer);
+    else $("timer").hidden = true;
     inflight = false;
     $("busy").classList.remove("on");
-    if (pending || dirty) request();
+    updateButton();
+    if (pending || (dirty && !pause())) request();
   }
 }
 
 function resetArt() {
   epoch++;
+  clearTimeout(pauseTimer);
   pending = dirty = false;
+  shownTimer = null;
   $("art").removeAttribute("src");
   $("hint").hidden = false;
   $("timer").hidden = true;
   $("subjectName").textContent = "";
+  updateButton();
 }
 
 document.querySelectorAll("[data-size]").forEach((b) => b.addEventListener("click", () => {
@@ -303,29 +397,76 @@ $("eraser").onclick = () => {
   erasing = !erasing;
   $("eraser").classList.toggle("on", erasing);
 };
-$("undo").onclick = () => { strokes.pop(); redraw(); isBlank() ? resetArt() : request(); };
+$("undo").onclick = () => { strokes.pop(); redraw(); isBlank() ? resetArt() : changed(); };
 $("clear").onclick = () => { strokes = []; seed = randSeed(); redraw(); resetArt(); };
-$("reseed").onclick = () => { seed = randSeed(); request(); };
+$("reseed").onclick = () => {
+  if (isBlank()) { toast("先画几笔"); return; }
+  seed = randSeed();
+  changed(true);
+};
+
+function openMenu(open) {
+  $("modelMenu").hidden = !open;
+  $("modelBtn").setAttribute("aria-expanded", open);
+}
+$("modelBtn").onclick = () => openMenu($("modelMenu").hidden);
+document.addEventListener("pointerdown", (e) => { if (!$("picker").contains(e.target)) openMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") openMenu(false); });
 
 async function init() {
   const opt = await (await fetch("api/options")).json();
   $("device").textContent = opt.device;
   const row = $("styles");
+  row.style.setProperty("--n", opt.styles.length);
+  style = opt.styles[0].key;
+  $("styleName").textContent = opt.styles[0].label;
   for (const s of opt.styles) {
     const b = document.createElement("button");
     const sw = document.createElement("span");
     sw.className = "sw";
     sw.style.background = SWATCH[s.key] || "var(--grad)";
     b.append(sw, s.label);
+    if (s.limited) {
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "限定";
+      b.append(tag);
+    }
     b.classList.toggle("on", s.key === style);
     b.onclick = () => {
       style = s.key;
       $("styleName").textContent = s.label;
       row.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
-      request();
+      changed(true);
     };
     row.appendChild(b);
   }
+  const menu = $("modelMenu");
+  $("picker").hidden = opt.models.length < 2;
+  model = opt.models[0].key;
+  const fullName = (m) => `${m.vendor} ${m.label}`;
+  $("modelName").textContent = fullName(opt.models[0]);
+  for (const m of opt.models) {
+    models[m.key] = m;
+    const b = document.createElement("button");
+    const name = document.createElement("b"), desc = document.createElement("span");
+    name.textContent = fullName(m);
+    desc.textContent = m.desc;
+    b.append(name, desc);
+    b.setAttribute("role", "option");
+    b.classList.toggle("on", m.key === model);
+    b.onclick = () => {
+      openMenu(false);
+      if (m.key === model) return;
+      model = m.key;
+      $("modelName").textContent = fullName(m);
+      menu.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      updateButton();
+      changed(true);
+    };
+    menu.appendChild(b);
+  }
+  updateButton();
   redraw();
 }
 
