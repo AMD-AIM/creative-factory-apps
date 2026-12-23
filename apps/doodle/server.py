@@ -51,7 +51,7 @@ SDXL, KLEIN = "sdxl-lightning", "flux2-klein"
 # asked for every stroke of a drawing in progress.
 MODELS = {
     SDXL: {"vendor": "ByteDance", "label": "SDXL-Lightning", "desc": "画一笔就出一张", "pause_ms": 0},
-    KLEIN: {"vendor": "Black Forest Labs", "label": "FLUX.2 [klein] 4B", "desc": "细节更多，停笔 1 秒后出图",
+    KLEIN: {"vendor": "Black Forest Labs", "label": "FLUX.2 [klein] 4B", "desc": "细节更多，停笔后出图",
             "pause_ms": 1000},
 }
 

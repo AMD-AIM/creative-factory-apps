@@ -62,6 +62,9 @@ KLEIN_MAX_TOKENS = 160
 KLEIN_GENERIC_SUBJECT = "a whimsical scene"
 # Without it, ink paintings get fake calligraphy and seals, and some pictures a signature.
 KLEIN_NO_TEXT = " No text, no letters, no calligraphy, no signature, no seal."
+# With "traditional chinese" or "rice paper" in the prompt, klein adds a poem and a red seal to most ink paintings
+# whatever KLEIN_NO_TEXT says, so its ink style names neither.
+KLEIN_INK = "ink wash painting of {}, monochrome sumi-e brushwork, soft grey washes on plain white paper"
 
 CLIP_MODEL = os.environ.get("CLIP_MODEL", str(MODELS / "clip-vit-large-patch14"))
 CLIP_TEMPLATE = "a child's line drawing of a {}"
@@ -190,12 +193,13 @@ def klein_prompt(style, subject):
     paint the lines into, so each line is asked to become something; asked for a landscape instead, it drops
     the doodle altogether.
     """
+    template = KLEIN_INK if style == "ink" else STYLES[style][1]
     if subject is None:
-        return (f"Turn this rough line doodle into {STYLES[style][1].format(KLEIN_GENERIC_SUBJECT)}. Keep where "
+        return (f"Turn this rough line doodle into {template.format(KLEIN_GENERIC_SUBJECT)}. Keep where "
                 "every line is and the shape it makes, but turn each line into something in the scene, such as a "
                 "creature, a building, a hill, a cloud or a moon, painted in that style, so no black outlines "
                 "remain." + KLEIN_NO_TEXT)
-    return (f"Repaint this rough line doodle as {STYLES[style][1].format(f'a {subject}')}. Keep its shapes and "
+    return (f"Repaint this rough line doodle as {template.format(f'a {subject}')}. Keep its shapes and "
             "layout, but paint over the black outlines so no sketch lines remain." + KLEIN_NO_TEXT)
 
 
