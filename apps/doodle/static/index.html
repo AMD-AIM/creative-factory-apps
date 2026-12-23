@@ -14,9 +14,9 @@
   [hidden] { display: none !important; }
   @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
-  html, body { margin: 0; height: 100%; color: var(--text);
+  html, body { margin: 0; min-height: 100dvh; color: var(--text);
     font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
-  body { display: flex; flex-direction: column; overflow: hidden; user-select: none;
+  body { display: flex; flex-direction: column; user-select: none;
     background:
       radial-gradient(1100px 700px at 8% -12%, rgba(237, 28, 36, .26), transparent 60%),
       radial-gradient(900px 700px at 105% 110%, rgba(255, 122, 24, .18), transparent 60%),
@@ -77,6 +77,11 @@
     border: 1px solid rgba(255, 255, 255, .12); font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .timer svg { width: 18px; height: 18px; }
   .timer b { color: #ffb07a; }
+  .save { position: absolute; right: 14px; top: 14px; display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px; background: rgba(10, 10, 16, .72); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, .12); font-size: 18px; color: var(--text); text-decoration: none; }
+  .save:hover { background: rgba(237, 28, 36, .45); }
+  .save svg { width: 18px; height: 18px; }
   .toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 3; white-space: nowrap;
     padding: 8px 16px; border-radius: 999px; background: rgba(10, 10, 16, .85); backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, .12); font-size: 18px; }
@@ -128,14 +133,154 @@
   .reseed:disabled { opacity: .55; cursor: wait; }
   .reseed svg { width: 22px; height: 22px; }
 
+  /* A compact row at rest keeps the drawing area steady when the first picture arrives. */
+  .gallery { flex: none; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center; gap: 5px 14px; margin: 0 36px 12px; border-radius: 20px; padding: 10px 18px;
+    background: linear-gradient(130deg, #1d1c26e6, #14141cde); border: 1px solid var(--edge); }
+  .gallery svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .gallery button { display: flex; align-items: center; justify-content: center; }
+  .gallery button:focus-visible, .works:focus-visible { outline: 2px solid #ff9866; outline-offset: 2px; }
+  .gallery button:active { transform: none; }
+  .gallery .gallery-title { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: subgrid;
+    padding: 0; min-height: 43px; width: 100%;
+    font-size: 18px; font-weight: bold; }
+  .gallery-label { display: flex; align-items: center; gap: 10px; }
+  .gallery-label svg { color: #ff8a58; width: 22px; height: 22px; }
+  #workCount { background: #ff784220; color: #ffad87; border-radius: 16px; padding: 3px 7px; font-size: 13px; }
+  .privacy { color: #b1b1bd; font-size: 13px; font-weight: normal; }
+  .fold { grid-column: 3; display: flex; gap: 6px; align-items: center; border-radius: 10px; padding: 7px 12px;
+    font-size: 14px; font-weight: normal; border: 1px solid var(--edge); background: #ffffff0c; }
+  .gallery-title:hover .fold, .rail > button:enabled:hover { background: #ffffff1a; }
+  .gallery-title[aria-expanded="true"] .fold svg { transform: rotate(180deg); }
+  .rail { display: flex; min-width: 0; align-items: center; gap: 8px; grid-column: 1 / -1; grid-row: 2; }
+  .open .rail { min-height: calc(clamp(76px, 10vh, 112px) + 34px); }
+  .rail > button { padding: 0; flex: none; width: 32px; height: 40px; border-radius: 10px; }
+  .rail > button:disabled { opacity: .25; cursor: default; }
+  .works { display: flex; list-style: none; margin: 0; flex: 1; padding: 5px; gap: 16px; scrollbar-width: none;
+    overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 5px; overscroll-behavior-x: contain; }
+  .works::-webkit-scrollbar { display: none; }
+  .work { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: #c3c3d0; font-size: 13px; scroll-snap-align: start; }
+  .work img { width: clamp(76px, 10vh, 112px); aspect-ratio: 1; border-radius: 11px; }
+  .work:first-child { color: #ffa580; }
+  .work:first-child img { outline: 2px solid #ff7549; outline-offset: 2px; }
+  .versions { position: absolute; top: 4px; right: 4px; display: flex; align-items: center; gap: 4px;
+    padding: 3px 5px; font-size: 12px; line-height: 1; border-radius: 6px; background: #0b0b16ce; color: white; }
+  .versions svg { width: 14px; height: 14px; }
+  #noWorks { margin: 10px auto 16px; font-size: 14px; color: #b1b1bd; }
+  .gallery:not(.open) .rail { grid-row: 1; grid-column: 2; pointer-events: none; }
+  .gallery:not(.open) .works { gap: 9px; padding: 4px; overflow: clip; }
+  @media (max-width: 360px) {
+    .gallery:not(.open) .work:nth-child(n+3) { display: none; }
+  }
+  .gallery:not(.open) .work img { width: 35px; border-radius: 7px; }
+  .gallery:not(.open) :is(.rail > button, .work span, .work:nth-child(n+7), #noWorks) { display: none; }
+
+  /* Both the compact row and the expanded gallery open the same view. */
+  .gallery .cover { pointer-events: auto; position: relative; padding: 0; border-radius: 11px;
+    flex-direction: column; gap: 6px; font-size: inherit; color: inherit; }
+  .cover:hover img { outline: 2px solid #ffab80; outline-offset: 2px; }
+  body:has(#detail[open]) { overflow: hidden; }
+  #detail { width: min(832px, 94vw); max-width: none; max-height: 94dvh; padding: 22px;
+    border: 1px solid #ffffff24; border-radius: 24px; color: var(--text); background: #191922;
+    box-shadow: 0 25px 120px #000c; overscroll-behavior: contain; }
+  #detail::backdrop { background: #030309bc; backdrop-filter: blur(8px); }
+  #detail svg { width: 19px; height: 19px; fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #detail :focus-visible { outline: 2px solid #ffad87; outline-offset: 2px; }
+  .detail-head, .detail-actions, .version-row, .detail-button { display: flex; align-items: center; gap: 12px; }
+  .detail-head { justify-content: space-between; }
+  .detail-head h2 { margin: 0; line-height: 1.35; font-size: 21px; }
+  #detailInfo { margin: 5px 0 0; font-size: 14px; color: #bcbcc8; }
+  .detail-button { padding: 10px; border-radius: 11px; flex: none; justify-content: center;
+    border: 1px solid var(--edge); background: #ffffff0b; }
+  .detail-button:disabled { opacity: .28; cursor: default; }
+  .detail-button:not(:disabled):hover { background: #ffffff19; }
+  .comparison { display: flex; justify-content: center; gap: 16px; margin-block: 18px 12px; }
+  .comparison figure { width: min(50%, max(180px, 94dvh - 290px)); margin: 0; min-width: 0; text-align: center; }
+  .comparison canvas, .comparison img { width: 100%; aspect-ratio: 1; display: block; border-radius: 14px; }
+  .comparison figcaption { margin-top: 7px; font-size: 13px; color: #bcbcc8; }
+  .zoom { width: 100%; padding: 0; cursor: zoom-in; border-radius: 14px; display: block; }
+  .comparison:has(.large) figure:not(.large) { display: none; }
+  .comparison .large { width: min(100%, max(330px, 94dvh - 290px)); }
+  .large .zoom { cursor: zoom-out; }
+  .comparison figcaption::after { content: " · 点击放大"; color: #aaaaba; }
+  .comparison .large figcaption::after { content: " · 返回对比"; }
+  .version-row { margin: 6px 0 12px; gap: 8px; }
+  #versionLabel { flex: none; margin-right: 5px; font-size: 14px; color: #c9c9d6; font-variant-numeric: tabular-nums; }
+  .version-row .detail-button { padding: 8px 5px; }
+  #versions { flex: 1; display: flex; gap: 10px; overflow-x: auto; padding: 5px; scrollbar-width: none;
+    scroll-padding: 5px; overscroll-behavior-x: contain; }
+  #versions::-webkit-scrollbar { display: none; }
+  #versions button { flex: none; padding: 0; border-radius: 8px; }
+  #versions img { width: 46px; height: 46px; display: block; border-radius: inherit; }
+  #versions [aria-pressed="true"] { outline: 2px solid #ff7549; outline-offset: 2px; }
+  .detail-actions { padding-top: 16px; border-top: 1px solid var(--edge); justify-content: space-between; }
+  .detail-actions .detail-button { gap: 7px; padding: 12px 16px; font-size: 15px; text-decoration: none; color: white; }
+  #restoreWork { font-weight: bold; background: var(--grad); }
+  #restoreWork:hover { filter: brightness(1.12); }
+  #draftWarning { margin: 12px 0; padding: 12px; border-radius: 12px; background: #ff8a5814;
+    color: #ffc4a4; font-size: 14px; line-height: 1.6; }
+  @media (max-width: 620px) {
+    #detail { padding: 14px; border-radius: 18px; }
+    .detail-head h2 { font-size: 18px; }
+    #detailInfo, #versionLabel { font-size: 12px; }
+    .comparison { gap: 8px; margin-top: 14px; }
+    .comparison canvas, .comparison img { border-radius: 10px; }
+    .version-row { flex-wrap: wrap; gap: 5px; }
+    #versionLabel { flex-basis: 100%; }
+    #versions img { width: 39px; height: 39px; }
+    .detail-actions { gap: 8px; padding-top: 12px; }
+    .detail-actions .detail-button { flex: 1 0 auto; padding: 11px 6px; font-size: 14px; }
+  }
+
+  @media (min-width: 721px) {
+    body { background-attachment: fixed; }
+    header { padding: 14px 36px; }
+    .mark { width: 46px; height: 46px; border-radius: 13px; }
+    .mark svg { width: 26px; height: 26px; }
+    header h1 { font-size: 26px; letter-spacing: 1px; }
+    header p, .badge { font-size: 14px; }
+    main { flex: 1 0 auto; padding: 0 36px 14px; gap: 22px; }
+    .card { padding: 14px 16px 16px; gap: 11px; border-radius: 21px; }
+    .head { gap: 10px; min-height: 30px; }
+    .head h2 { font-size: 20px; }
+    .head .meta { font-size: 15px; }
+    .step { width: 27px; height: 27px; font-size: 16px; }
+    .stage { width: min(100%, max(275px, calc(100dvh - 380px))); }
+    body:has(.gallery.open) .stage { width: min(100%, max(265px, calc(90dvh - 408px))); }
+    .flow { width: 37px; height: 37px; left: -28px; }
+    .tools { margin: auto 0; gap: 8px; }
+    .group button { font-size: 16px; padding: 8px 11px; gap: 6px; }
+    .styles button { gap: 4px; padding: 6px; border-radius: 11px; font-size: 15px; }
+    .styles button .sw { height: 20px; border-radius: 6px; }
+    .pick, .reseed { padding: 10px 13px; font-size: 16px; border-radius: 12px; }
+    .timer, .save, .toast { font-size: 14px; padding: 7px 10px; }
+  }
+  @media (min-width: 721px) and (max-width: 1150px) {
+    header, main { padding-left: 16px; padding-right: 16px; }
+    .gallery { margin-inline: 16px; }
+    .group button, .pick, .reseed { font-size: 14px; padding: 9px 8px; gap: 5px; }
+    .group { gap: 1px; }
+    .styles { gap: 6px; }
+    .styles button { font-size: 13px; padding: 5px 2px; }
+    .badge { font-size: 12px; padding: 9px; }
+    .timer { font-size: 13px; right: 8px; bottom: 8px; }
+  }
+  @media (min-width: 721px) and (max-width: 970px) {
+    .actions { flex-direction: column; gap: 6px; }
+    .pick { flex: 1; justify-content: center; }
+    .menu { right: 0; width: auto; max-width: none; }
+    .menu b { font-size: 15px; }
+    .stage { width: min(100%, max(265px, calc(100dvh - 414px))); }
+    body:has(.gallery.open) .stage { width: min(100%, max(260px, calc(90dvh - 435px))); }
+    .head .meta { font-size: 13px; }
+  }
   @media (max-width: 720px) {
-    html, body { height: auto; }
-    body { overflow: auto; }
     header { padding: 14px 16px 4px; }
     .mark { width: 44px; height: 44px; border-radius: 12px; }
     .mark svg { width: 24px; height: 24px; }
-    header h1 { font-size: 22px; letter-spacing: 1px; }
-    header p { font-size: 14px; }
     .badge { display: none; }
     main { grid-template-columns: 1fr; gap: 18px; padding: 10px 14px 20px; }
     .card { padding: 14px; gap: 12px; border-radius: 20px; }
@@ -143,18 +288,88 @@
     .flow { display: none; }
     .head h2 { font-size: 20px; }
     .head .meta { font-size: 15px; }
-    .group button { padding: 8px 10px; font-size: 15px; }
-    .styles { grid-template-columns: repeat(3, 1fr); }
+    .styles { gap: 4px; }
     .actions { flex-direction: column; }
-    .pick { flex: 1; justify-content: center; padding: 11px; font-size: 15px; }
-    .menu { right: 0; max-width: none; }
+    .pick { flex: 1; min-width: 0; justify-content: center; padding: 11px 4px; font-size: clamp(12px, 3.8vw, 15px); }
+    .menu { right: 0; width: auto; max-width: none; }
     .menu b { font-size: 16px; }
     .menu span { font-size: 13px; }
-    .styles button { font-size: 15px; }
+    .styles button { gap: 4px; padding: 5px 1px; font-size: clamp(11px, 3.3vw, 14px); }
+    .styles button .sw { height: 21px; border-radius: 6px; }
     .reseed { font-size: 17px; }
     .placeholder { font-size: 20px; }
-    .timer { right: 10px; bottom: 10px; padding: 6px 11px; font-size: 14px; }
+    .timer { right: 10px; bottom: 10px; padding: 6px 9px; font-size: 12px; }
+    .save { right: 10px; top: 10px; padding: 6px 9px; font-size: 12px; }
     .toast { font-size: 15px; }
+    .gallery { order: -1; margin: 12px 14px 2px; padding: 7px 10px; gap: 5px 10px; border-radius: 15px; }
+    header { order: -2; }
+    .gallery .gallery-title { min-height: 36px; font-size: 16px; }
+    .gallery-label { gap: 6px; }
+    .gallery-label svg { width: 19px; }
+    .privacy { display: none; }
+    .open .gallery-label { flex-wrap: wrap; gap: 6px; }
+    .open .privacy { display: block; white-space: nowrap; font-size: 11px; flex-basis: 100%; text-align: left; }
+    .fold { padding: 6px; font-size: 13px; gap: 3px; }
+    .open .rail { min-height: 106px; }
+    .rail > button { display: none; }
+    .work img { width: 72px; }
+    .works { gap: 12px; }
+    .gallery:not(.open) .works { gap: 6px; }
+    .gallery:not(.open) .work img { width: 26px; }
+    .gallery:not(.open) .work:nth-child(n+4) { display: none; }
+    .tools { gap: 5px; }
+    .group { gap: 0; padding: 3px; }
+    .group button { padding: 8px 6px; gap: 4px; font-size: 13px; }
+    .group svg { width: 15px; height: 15px; }
+    header h1 { font-size: clamp(16px, 4.7vw, 22px); letter-spacing: 0; }
+    header p { font-size: 12px; letter-spacing: 0; }
+    .brand { gap: 10px; }
+  }
+  .gallery:not(.open) #clearWorks { display: none; }
+  #clearWorks { grid-row: 1; grid-column: 2; justify-self: end; z-index: 1; }
+  .detail-tools { display: flex; align-items: center; gap: 14px; position: relative; margin: 6px 0 12px; }
+  .detail-tools .version-row { flex: 1; min-width: 0; margin: 0; }
+  .remove { display: flex; align-items: center; gap: 6px; color: #c4c4ce; font-size: 14px;
+    padding: 9px 10px; border-radius: 10px; flex: none; }
+  #deleteWork { margin-left: auto; }
+  .remove:hover { color: #ff9d8b; background: #ff47301d; }
+  #detail .detail-actions { justify-content: flex-start; }
+  #restoreWork { margin-left: auto; }
+  #cardError { color: #ffc4a4; font-size: 14px; }
+  body:has(#clearDialog[open]) { overflow: hidden; }
+  #clearDialog { margin: auto; width: min(402px, 92vw); padding: 24px; background: #191922; color: white;
+    border: 1px solid #ffffff25; border-radius: 20px; box-shadow: 0 22px 100px #000a; }
+  #clearDialog::backdrop { background: #030309ba; backdrop-filter: blur(7px); }
+  #clearDialog h2 { margin: 0; font-size: 21px; }
+  #clearDialog p { color: #c0c0ce; font-size: 15px; line-height: 1.7; margin: 12px 0 22px; }
+  #clearDialog .detail-actions { justify-content: flex-end; border: none; padding-top: 0; }
+  #confirmClear { background: #d53131; font-weight: 600; }
+  #confirmClear:hover { background: #ec4040; }
+  #deletion { position: fixed; z-index: 10; top: 18px; left: 50%; transform: translateX(-50%); gap: 12px;
+    display: flex; align-items: center; padding: 7px 10px 7px 17px; background: #282833;
+    box-shadow: 0 8px 36px #000b; border: 1px solid #ffffff32; border-radius: 14px; font-size: 14px; white-space: nowrap; }
+  #undoDelete { background: #ff814720; color: #ffab80; font-weight: bold; border-radius: 9px; padding: 7px 12px; }
+  @media (max-width: 720px) {
+    #clearWorks { padding: 6px 2px; font-size: 13px; gap: 3px; }
+    .gallery.open { column-gap: 6px; }
+    .gallery.open .gallery-title { grid-template-columns: 1fr auto; }
+    .gallery.open .fold { grid-column: 2; }
+    .gallery.open #clearWorks { grid-column: 1 / -1; margin-right: 72px; align-self: start; }
+  }
+  @media (max-width: 620px) {
+    .detail-tools { display: block; }
+    .detail-tools:has(#versionRow:not([hidden])) #deleteWork { position: absolute; top: -4px; right: 0; }
+    #deleteWork { font-size: 13px; padding: 6px; }
+    .version-row #versionLabel { line-height: 22px; }
+    #detail .detail-actions { flex-wrap: wrap; }
+    #detail .detail-actions .detail-button { flex: 1 1 auto; }
+    #detailDownload:not([hidden]) ~ #restoreWork { flex-basis: 100%; }
+    #deletion { top: 12px; }
+  }
+  @media (max-width: 360px) {
+    #clearWorks svg, .gallery.open .gallery-label svg { display: none; }
+    .gallery.open #clearWorks { margin-right: 68px; }
+    #clearWorks { font-size: 12px; }
   }
 </style>
 </head>
@@ -216,8 +431,11 @@
       <div class="toast" id="toast" hidden></div>
       <div class="timer" id="timer" hidden>
         <svg viewBox="0 0 24 24" fill="#ff9a4a"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
-        <span id="timerLabel">显卡用时</span> <b id="timerText"></b>
+        <span id="timerLabel">等待</span> <b id="timerText"></b>
       </div>
+      <a class="save" id="save" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>下载
+      </a>
     </div>
     <div class="styles" id="styles"></div>
     <div class="actions">
@@ -233,6 +451,94 @@
     </div>
   </section>
 </main>
+
+<section class="gallery" id="gallery" aria-label="我的作品">
+  <button class="gallery-title" id="galleryToggle" aria-expanded="false" aria-controls="rail">
+    <span class="gallery-label">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Zm-2-8v11a2 2 0 0 0 2 2h13M4 15l5-5 3 3 3-3 6 6M16 7h.1"/></svg>
+      我的作品 <span id="workCount">0</span>
+      <span class="privacy">作品仅在当前页面保留，刷新后清空</span>
+    </span>
+    <span class="fold"><span id="toggleLabel">展开</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </span>
+  </button>
+  <button id="clearWorks" class="remove" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18m-12 0V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/></svg>清空作品栏</button>
+  <div class="rail" id="rail">
+    <p id="noWorks">画几笔，生成的作品会出现在这里</p>
+    <button id="prevWorks" aria-label="查看较新的作品" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+    <ol class="works" id="works" tabindex="-1" aria-label="最近生成的作品，按绘画过程分组" hidden></ol>
+    <button id="nextWorks" aria-label="查看较早的作品" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+  </div>
+  <template id="workTemplate">
+    <li class="work"><button class="cover" aria-haspopup="dialog">
+      <img alt="">
+      <span class="workStyle"></span>
+      <span class="versions" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+        <b></b>
+      </span>
+    </button></li>
+  </template>
+</section>
+
+<dialog id="detail" aria-labelledby="detailTitle" aria-describedby="detailInfo">
+  <div class="detail-head">
+    <div><h2 id="detailTitle"></h2><p id="detailInfo"></p></div>
+    <button class="detail-button" id="closeDetail" aria-label="关闭作品详情" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="comparison">
+    <figure><button class="zoom" aria-label="放大原始涂鸦" aria-pressed="false"><canvas id="detailSketch" width="768" height="768"></canvas></button><figcaption>原始涂鸦</figcaption></figure>
+    <figure><button class="zoom" aria-label="放大生成画作" aria-pressed="false"><img id="detailArt" alt="生成的画作"></button><figcaption>生成画作</figcaption></figure>
+  </div>
+  <div class="detail-tools">
+    <div class="version-row" id="versionRow">
+      <span id="versionLabel" aria-live="polite"></span>
+      <button class="detail-button" id="prevVersion" aria-label="上一张">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+      </button>
+      <div id="versions" role="group" aria-label="同组作品"></div>
+      <button class="detail-button" id="nextVersion" aria-label="下一张">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+    <button class="remove" id="deleteWork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18m-12 0V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/></svg>删除这张</button>
+  </div>
+  <p id="cardError" role="alert" hidden>对比卡生成失败，请重试</p>
+  <p id="draftWarning" role="alert" hidden>当前画布还有未出图的笔画。继续会替换这些笔画，已经生成的作品仍会保留。</p>
+  <div class="detail-actions">
+    <a class="detail-button" id="detailDownload">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>下载画作
+    </a>
+    <button class="detail-button" id="downloadCard">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM12 4v16"/></svg>下载对比卡
+    </button>
+    <button class="detail-button" id="keepDrawing" hidden>返回画布</button>
+    <button class="detail-button" id="restoreWork">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 12-12 5 5-12 12-6 1 1-6Zm9-9 5 5M14 21h7"/></svg>
+      <span id="restoreLabel">从这张继续画</span>
+    </button>
+  </div>
+</dialog>
+
+<dialog id="clearDialog" aria-labelledby="clearTitle" aria-describedby="clearMessage">
+  <h2 id="clearTitle">清空作品栏？</h2>
+  <p id="clearMessage">将删除作品栏中的全部 <strong id="clearCount"></strong> 张作品，清空后无法撤销。当前画布和生成的画作都会保留。</p>
+  <div class="detail-actions">
+    <button class="detail-button" id="cancelClear" autofocus>取消</button>
+    <button class="detail-button" id="confirmClear">确认清空</button>
+  </div>
+</dialog>
+<div id="deletion" hidden>
+  <span id="deletionText" role="status"></span>
+  <button id="undoDelete">撤销删除</button>
+</div>
 <script>
 const $ = (id) => document.getElementById(id);
 const pad = $("pad"), ctx = pad.getContext("2d");
@@ -250,6 +556,358 @@ const pause = () => models[model]?.pause_ms || 0;
 let style = "watercolor", model = "sdxl-lightning";
 let seed = randSeed(), strokes = [], current = null, brush = 12, erasing = false;
 let inflight = false, pending = false, dirty = false, epoch = 0, toastTimer = 0, shownTimer = null, pauseTimer = 0;
+let askedAt = 0;
+
+// epoch changes when a new group starts. Discard responses from a previous canvas,
+// style, model or seed, while keeping intermediate results of a continuous drawing.
+// Keep compressed results in this tab only. Each group owns one small cover, even after many strokes.
+const gallery = $("gallery"), works = $("works"), workGroups = [];
+
+function updateArrows() {
+  $("prevWorks").disabled = works.scrollLeft < 1;
+  $("nextWorks").disabled = works.scrollLeft + works.clientWidth >= works.scrollWidth - 1;
+}
+
+function setGalleryOpen(open) {
+  gallery.classList.toggle("open", open);
+  $("galleryToggle").setAttribute("aria-expanded", String(open));
+  $("toggleLabel").textContent = open ? "收起" : "展开";
+  works.tabIndex = open ? 0 : -1;
+  works.scrollLeft = 0;
+  updateArrows();
+}
+$("galleryToggle").onclick = () => setGalleryOpen(!gallery.classList.contains("open"));
+$("prevWorks").onclick = () => works.scrollBy({ left: -works.clientWidth * 0.8, behavior: "smooth" });
+$("nextWorks").onclick = () => works.scrollBy({ left: works.clientWidth * 0.8, behavior: "smooth" });
+works.addEventListener("scroll", updateArrows);
+new ResizeObserver(updateArrows).observe(works);
+
+// Groups and versions are stored oldest first. The shelf shows groups newest first.
+// Undo can reinsert an older group even if a new picture arrived in the meantime.
+function groupFor(epoch) {
+  const last = workGroups.at(-1);
+  if (last?.epoch === epoch) return last;
+  let i = workGroups.length;
+  while (i > 0 && workGroups[i - 1].epoch > epoch) i--;
+  if (workGroups[i - 1]?.epoch === epoch) return workGroups[i - 1];
+  const item = $("workTemplate").content.firstElementChild.cloneNode(true);
+  const group = { epoch, item, versions: [] };
+  item.querySelector(".cover").onclick = () => openDetail(group);
+  works.insertBefore(item, workGroups[i - 1]?.item ?? null);
+  workGroups.splice(i, 0, group);
+  return group;
+}
+
+function updateShelf(group) {
+  if (group) {
+    const { item, versions } = group;
+    const latest = versions.at(-1);
+    if (latest) {
+      item.querySelector("img").src = latest.thumb;
+      item.querySelector(".workStyle").textContent = latest.styleLabel;
+      const badge = item.querySelector(".versions");
+      badge.hidden = versions.length < 2;
+      badge.querySelector("b").textContent = versions.length;
+      item.title = [latest.styleLabel, models[latest.model]?.label, versions.length + " 张"].join(" · ");
+      item.querySelector(".cover").setAttribute("aria-label", "查看" + item.title);
+    } else {
+      item.remove();
+      workGroups.splice(workGroups.indexOf(group), 1);
+    }
+  }
+  const total = workGroups.reduce((n, g) => n + g.versions.length, 0);
+  $("workCount").textContent = $("clearCount").textContent = total;
+  $("noWorks").hidden = total > 0;
+  works.hidden = $("prevWorks").hidden = $("nextWorks").hidden = $("clearWorks").hidden = total === 0;
+  updateArrows();
+}
+
+const thumbCanvas = document.createElement("canvas");
+thumbCanvas.width = thumbCanvas.height = 216;
+
+function addWork(work, image) {
+  thumbCanvas.getContext("2d").drawImage(image, 0, 0, 216, 216);
+  work.thumb = thumbCanvas.toDataURL("image/jpeg", 0.78);
+  const group = groupFor(work.epoch);
+  group.versions.push(work);
+  updateShelf(group);
+  if (group.versions.length === 1) works.scrollLeft = 0;
+  if (detail.open && previewGroup === group) {
+    // A stroke already in flight can arrive while an earlier version is being viewed.
+    appendVersion(work, group.versions.length - 1);
+    showVersion(previewIndex);
+  }
+}
+
+// Retain only the removed versions for a short undo window, never a stale copy of the shelf.
+const removed = [];
+let undoTimer = 0;
+
+function updateUndo() {
+  clearTimeout(undoTimer);
+  $("deletion").hidden = !removed.length;
+  if (!removed.length) return;
+  $("deletionText").textContent = `已删除 ${removed.length} 张作品`;
+  undoTimer = setTimeout(() => {
+    removed.length = 0;
+    $("deletion").hidden = true;
+  }, 8000);
+}
+
+$("deleteWork").onclick = () => {
+  const group = previewGroup;
+  const [work] = group.versions.splice(previewIndex, 1);
+  removed.push({ work, index: previewIndex });
+  detail.close();
+  updateShelf(group);
+  updateUndo();
+  $("undoDelete").focus({ preventScroll: true });
+};
+
+$("undoDelete").onclick = () => {
+  const entry = removed.pop();
+  if (!entry) return;
+  const group = groupFor(entry.work.epoch);
+  group.versions.splice(entry.index, 0, entry.work);
+  updateShelf(group);
+  updateUndo();
+  if (!gallery.classList.contains("open") && !group.item.offsetWidth) setGalleryOpen(true);
+  group.item.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (!removed.length) group.item.querySelector(".cover").focus({ preventScroll: true });
+};
+
+$("clearWorks").onclick = () => $("clearDialog").showModal();
+$("cancelClear").onclick = () => $("clearDialog").close();
+$("confirmClear").onclick = () => {
+  $("clearDialog").close();
+  removed.length = 0;
+  updateUndo();
+  workGroups.length = 0;
+  works.replaceChildren();
+  updateShelf();
+  $("galleryToggle").focus({ preventScroll: true });
+};
+
+const detail = $("detail"), versions = $("versions");
+let previewGroup = null, previewIndex = 0, displayedWork = null;
+
+function setDownload(link, work) {
+  link.href = work.image;
+  link.download = `doodle-${work.model}-${work.style}-${work.seed}.jpg`;
+}
+
+// The two panels use the original 768 px pixels. The card reports inference time,
+// which is separate from the visitor's wait shown in the page.
+function comparisonCard(work, art) {
+  const card = document.createElement("canvas");
+  card.width = 1728;
+  card.height = 1024;
+  const c = card.getContext("2d");
+  c.fillStyle = "#14141c";
+  c.fillRect(0, 0, card.width, card.height);
+  const accent = c.createLinearGradient(64, 32, 130, 102);
+  accent.addColorStop(0, "#ed1c24");
+  accent.addColorStop(1, "#ff7918");
+  c.fillStyle = accent;
+  c.beginPath();
+  c.roundRect(64, 34, 66, 66, 17);
+  c.fill();
+  c.save();
+  c.translate(75, 45);
+  c.scale(44 / 24, 44 / 24);
+  c.strokeStyle = "#fff";
+  c.lineWidth = 1.8;
+  c.lineJoin = c.lineCap = "round";
+  c.stroke(new Path2D(document.querySelector(".mark path").getAttribute("d")));
+  c.restore();
+
+  function label(text, x, y, size, weight, color, align = "left", maxWidth = 768) {
+    c.textAlign = align;
+    c.textBaseline = "middle";
+    c.font = `${weight} ${size}px "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif`;
+    c.fillStyle = color;
+    c.fillText(text, x, y, maxWidth);
+  }
+  label("涂鸦变画作", 154, 66, 46, 700, "#ffffff");
+  label("AMD Radeon", 1664, 66, 42, 700, "#ff8150", "right");
+  const sketch = document.createElement("canvas");
+  sketch.width = sketch.height = 768;
+  paintStrokes(sketch.getContext("2d"), work.strokes);
+  c.drawImage(sketch, 64, 132);
+  c.drawImage(art, 896, 132, 768, 768);
+  c.fillStyle = "#ff7340";
+  c.fill(new Path2D("M867 494 L850 518 H862 L859 538 L878 512 H866 Z"));
+  label("原始涂鸦", 64, 958, 34, 600, "#f5f5f7");
+  label(work.styleLabel, 896, 958, 34, 600, "#f5f5f7", "left", 220);
+  const time = `Radeon 出图 ${work.seconds.toFixed(2)} 秒`;
+  label(`${models[work.model].label}   ·   ${time}`, 1664, 958, 26, 400, "#c5c5d1", "right", 532);
+  return card.toDataURL("image/png");
+}
+
+$("downloadCard").onclick = async () => {
+  const work = previewGroup.versions[previewIndex];
+  const button = $("downloadCard");
+  button.disabled = true;
+  $("cardError").hidden = true;
+  try {
+    // Bind both panels to the clicked version, even if the visitor changes versions during decoding.
+    const art = new Image();
+    art.src = work.image;
+    await art.decode();
+    const link = document.createElement("a");
+    link.download = `doodle-card-${work.model}-${work.style}-${work.seed}.png`;
+    link.href = comparisonCard(work, art);
+    detail.appendChild(link);
+    link.click();
+    link.remove();
+  } catch {
+    $("cardError").hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+};
+
+function displayWork(work) {
+  displayedWork = work;
+  $("subjectName").textContent = ` · ${work.subject}`;
+  $("art").src = work.image;
+  $("save").hidden = false;
+  $("hint").hidden = true;
+  setDownload($("save"), work);
+  const label = models[work.model]?.label;
+  shownTimer = [label ? `${label} · 等待` : "等待", `${work.wait.toFixed(1)} 秒`];
+  setTimer(...shownTimer);
+}
+
+function confirmDraft(show) {
+  $("draftWarning").hidden = $("keepDrawing").hidden = !show;
+  $("detailDownload").hidden = $("downloadCard").hidden = $("deleteWork").hidden = show;
+  $("restoreLabel").textContent = show ? "确认替换" : "从这张继续画";
+}
+
+function appendVersion(work, index) {
+  const button = document.createElement("button");
+  const thumb = new Image();
+  thumb.alt = `第 ${index + 1} 张`;
+  thumb.src = work.thumb;
+  button.appendChild(thumb);
+  button.onclick = () => showVersion(index);
+  versions.appendChild(button);
+}
+
+function showVersion(index) {
+  const items = previewGroup.versions;
+  const work = items[index];
+  if (!work) return;
+  if (index !== previewIndex || !hasDraft()) confirmDraft(false);
+  previewIndex = index;
+  $("cardError").hidden = true;
+  $("detailTitle").textContent = `${work.styleLabel} · ${work.subject}`;
+  $("detailInfo").textContent = `${models[work.model].label} · 等待 ${work.wait.toFixed(1)} 秒`;
+  paintStrokes($("detailSketch").getContext("2d"), work.strokes);
+  $("detailArt").src = work.image;
+  setDownload($("detailDownload"), work);
+  $("versionRow").hidden = items.length === 1;
+  $("versionLabel").textContent = `同组作品  ${index + 1} / ${items.length}`;
+  const focused = document.activeElement;
+  $("prevVersion").disabled = index === 0;
+  $("nextVersion").disabled = index === items.length - 1;
+  for (const [i, button] of Array.from(versions.children).entries()) {
+    button.setAttribute("aria-pressed", String(i === index));
+  }
+  if (items.length > 1 && focused?.disabled) versions.children[index].focus({ preventScroll: true });
+  if (items.length > 1) versions.children[index].scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+for (const button of detail.querySelectorAll(".zoom")) {
+  button.onclick = () => {
+    const large = button.parentElement.classList.toggle("large");
+    button.setAttribute("aria-pressed", String(large));
+  };
+}
+
+function openDetail(group) {
+  for (const button of detail.querySelectorAll(".zoom")) {
+    button.parentElement.classList.remove("large");
+    button.setAttribute("aria-pressed", "false");
+  }
+  previewGroup = group;
+  confirmDraft(false);
+  versions.replaceChildren();
+  group.versions.forEach(appendVersion);
+  detail.showModal();
+  showVersion(group.versions.length - 1);
+  detail.scrollTop = 0;
+}
+
+$("closeDetail").onclick = $("keepDrawing").onclick = () => detail.close();
+$("prevVersion").onclick = () => showVersion(previewIndex - 1);
+$("nextVersion").onclick = () => showVersion(previewIndex + 1);
+document.addEventListener("keydown", (event) => {
+  if (!detail.open) return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  showVersion(previewIndex + (event.key === "ArrowLeft" ? -1 : 1));
+});
+detail.onclick = (event) => {
+  if (event.target !== detail) return;
+  const r = detail.getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) detail.close();
+};
+detail.onclose = () => {
+  if (detail.open) return;
+  previewGroup = null;
+  versions.replaceChildren();
+  $("detailArt").removeAttribute("src");
+  $("detailDownload").removeAttribute("href");
+};
+
+// A request may still be running, delayed, or have failed. Never silently replace
+// strokes that do not yet have a corresponding picture in the gallery.
+function hasDraft() {
+  if (isBlank()) return false;
+  const saved = displayedWork?.strokes;
+  return !saved || saved.length !== strokes.length || strokes.some((s, i) => s !== saved[i]);
+}
+
+$("restoreWork").onclick = () => {
+  if (hasDraft() && $("draftWarning").hidden) {
+    confirmDraft(true);
+    $("keepDrawing").focus();
+    return;
+  }
+  const work = previewGroup.versions[previewIndex];
+  detail.close();
+  // Invalidate older responses and delayed work. Loading saved pixels never calls generate.
+  resetArt();
+  $("busy").classList.remove("on");
+  $("toast").hidden = true;
+  current = null;
+  strokes = work.strokes.slice();
+  seed = work.seed;
+  selectStyle(work.style, work.styleLabel);
+  selectModel(work.model);
+  selectBrush(brush);
+  redraw();
+  displayWork(work);
+  setGalleryOpen(false);
+  $("galleryToggle").focus({ preventScroll: true });
+  pad.scrollIntoView({ block: "nearest" });
+};
+
+function selectStyle(key, label) {
+  style = key;
+  $("styleName").textContent = label;
+  for (const b of $("styles").children) b.classList.toggle("on", b.dataset.style === style);
+}
+
+function selectModel(key) {
+  model = key;
+  const m = models[key];
+  $("modelName").textContent = `${m.vendor} ${m.label}`;
+  for (const b of $("modelMenu").children) b.classList.toggle("on", b.dataset.model === model);
+  updateButton();
+}
 
 function randSeed() { return Math.floor(Math.random() * 2 ** 31); }
 
@@ -272,17 +930,19 @@ function updateButton() {
 }
 
 // Strokes and undo paint once the visitor pauses; clicks on a style or model paint at once.
+// The wait shown with the picture counts from here, pause included.
 function changed(now = false) {
+  askedAt = performance.now();
   clearTimeout(pauseTimer);
   if (now || !pause()) request();
   else pauseTimer = setTimeout(request, pause());
 }
 
 // Slow models can keep visitors in line; show the place in line, then the seconds so far.
-function watchLine(mode, ticket) {
-  const started = performance.now();
-  let ahead = 0, tick = 0;
+function watchLine(mode, ticket, started, sent) {
+  let ahead = 0, tick = 0, stopped = false;
   const show = () => {
+    if (stopped || epoch !== sent) return;
     if (ahead > 0) setTimer("排队中 · 前面", `${ahead} 人`);
     else setTimer("出图中", `${((performance.now() - started) / 1000).toFixed(1)} 秒`);
   };
@@ -295,16 +955,20 @@ function watchLine(mode, ticket) {
     }
     show();
   }, 250);
-  return () => clearInterval(id);
+  return () => { stopped = true; clearInterval(id); };
 }
 
 function redraw() {
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, pad.width, pad.height);
-  for (const s of strokes) drawStroke(s);
+  paintStrokes(ctx, strokes);
 }
 
-function drawStroke(s) {
+function paintStrokes(target, lines) {
+  target.fillStyle = "#fff";
+  target.fillRect(0, 0, target.canvas.width, target.canvas.height);
+  for (const s of lines) drawStroke(target, s);
+}
+
+function drawStroke(ctx, s) {
   ctx.lineCap = ctx.lineJoin = "round";
   ctx.strokeStyle = s.erase ? "#fff" : "#111";
   ctx.lineWidth = s.size;
@@ -321,6 +985,7 @@ function point(e) {
 
 pad.addEventListener("pointerdown", (e) => {
   clearTimeout(pauseTimer);
+  pending = false;
   pad.setPointerCapture(e.pointerId);
   current = { pts: [point(e)], size: erasing ? brush * 3 : brush, erase: erasing };
   strokes.push(current);
@@ -338,12 +1003,17 @@ pad.addEventListener("pointercancel", endStroke);
 function isBlank() { return !strokes.some((s) => !s.erase); }
 
 async function request() {
-  if (isBlank()) return;
+  if (current || isBlank()) return;
   if (inflight) { pending = true; return; }
   inflight = true; pending = false; dirty = false;
-  const sent = epoch, mode = model, slow = pause() > 0, label = models[mode]?.label || "";
+  const sent = epoch, mode = model, slow = pause() > 0, label = models[mode]?.label || "", asked = askedAt;
+  // Once the pen lifts its points no longer change. Share those strokes across versions,
+  // but snapshot the array before another stroke, undo or clear can change it.
+  const snapshot = {
+    epoch: sent, model: mode, style, styleLabel: $("styleName").textContent, seed, strokes: strokes.slice(),
+  };
   const ticket = slow ? Math.random().toString(36).slice(2, 14).padEnd(6, "0") : undefined;
-  const unwatch = slow ? watchLine(mode, ticket) : () => {};
+  const unwatch = slow ? watchLine(mode, ticket, asked, sent) : () => {};
   $("busy").classList.add("on");
   updateButton();
   try {
@@ -352,20 +1022,25 @@ async function request() {
       body: JSON.stringify({ sketch: pad.toDataURL("image/png"), style, seed, model: mode, ticket }),
     });
     unwatch();
+    if (sent !== epoch) return;
     if (res.status === 429 || res.status === 503) {
       pending = dirty = false;
       toast(Object.keys(models).length > 1 ? `${label} 人有点多，稍后再试或换个模型` : "人有点多，稍后再试");
     }
-    if (res.ok && sent === epoch) {
+    if (res.ok) {
       const data = await res.json();
-      $("subjectName").textContent = ` · ${data.subject_label}`;
-      $("art").src = data.image;
-      $("hint").hidden = true;
-      shownTimer = [label ? `${label} · 显卡用时` : "显卡用时", `${data.seconds.toFixed(2)} 秒`];
+      const image = new Image();
+      image.src = data.image;
+      await image.decode();
+      if (sent !== epoch) return;
+      const wait = (performance.now() - asked) / 1000;
+      const work = { ...snapshot, image: data.image, subject: data.subject_label, seconds: data.seconds, wait };
+      displayWork(work);
+      addWork(work, image);
     }
   } catch {
     unwatch();
-    toast("网络断了一下，再试一次");
+    if (sent === epoch) toast("网络断了一下，再试一次");
   } finally {
     if (shownTimer) setTimer(...shownTimer);
     else $("timer").hidden = true;
@@ -381,18 +1056,21 @@ function resetArt() {
   clearTimeout(pauseTimer);
   pending = dirty = false;
   shownTimer = null;
+  displayedWork = null;
   $("art").removeAttribute("src");
+  $("save").hidden = true;
   $("hint").hidden = false;
   $("timer").hidden = true;
   $("subjectName").textContent = "";
   updateButton();
 }
 
-document.querySelectorAll("[data-size]").forEach((b) => b.addEventListener("click", () => {
-  brush = +b.dataset.size; erasing = false;
-  document.querySelectorAll("[data-size]").forEach((x) => x.classList.toggle("on", x === b));
+function selectBrush(size) {
+  brush = size; erasing = false;
+  document.querySelectorAll("[data-size]").forEach((x) => x.classList.toggle("on", +x.dataset.size === size));
   $("eraser").classList.remove("on");
-}));
+}
+document.querySelectorAll("[data-size]").forEach((b) => b.onclick = () => selectBrush(+b.dataset.size));
 $("eraser").onclick = () => {
   erasing = !erasing;
   $("eraser").classList.toggle("on", erasing);
@@ -402,6 +1080,7 @@ $("clear").onclick = () => { strokes = []; seed = randSeed(); redraw(); resetArt
 $("reseed").onclick = () => {
   if (isBlank()) { toast("先画几笔"); return; }
   seed = randSeed();
+  epoch++;
   changed(true);
 };
 
@@ -432,11 +1111,11 @@ async function init() {
       tag.textContent = "限定";
       b.append(tag);
     }
+    b.dataset.style = s.key;
     b.classList.toggle("on", s.key === style);
     b.onclick = () => {
-      style = s.key;
-      $("styleName").textContent = s.label;
-      row.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      if (style !== s.key) epoch++;
+      selectStyle(s.key, s.label);
       changed(true);
     };
     row.appendChild(b);
@@ -454,14 +1133,13 @@ async function init() {
     desc.textContent = m.desc;
     b.append(name, desc);
     b.setAttribute("role", "option");
+    b.dataset.model = m.key;
     b.classList.toggle("on", m.key === model);
     b.onclick = () => {
       openMenu(false);
       if (m.key === model) return;
-      model = m.key;
-      $("modelName").textContent = fullName(m);
-      menu.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
-      updateButton();
+      epoch++;
+      selectModel(m.key);
       changed(true);
     };
     menu.appendChild(b);
